@@ -325,5 +325,7 @@
   "createfirefightingadd.fire_hose.copycat_hint": "连接后，手持方块右键端点可伪装整条水带；再次使用相同方块切换状态，扳手右键取回填料。",
   "createfirefightingadd.hose_wrench.mode.rotate": "旋转",
   "createfirefightingadd.hose_wrench.mode.size": "粗细",
+  "createfirefightingadd.hose_wrench.mode.reposition": "重新放置",
+  "createfirefightingadd.hose_wrench.reposition.cancel": "按住 Shift + %s 以取消",
   "createfirefightingadd.hose_wrench.hint": "按住 ALT 滚动滚轮切换"
 }

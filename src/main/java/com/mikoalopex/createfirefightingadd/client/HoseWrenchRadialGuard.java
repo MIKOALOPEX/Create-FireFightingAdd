@@ -1,5 +1,6 @@
 package com.mikoalopex.createfirefightingadd.client;
 
+import com.mikoalopex.createfirefightingadd.content.items.hose_wrench.HoseRepositionClientState;
 import com.mikoalopex.createfirefightingadd.content.items.hose_wrench.HoseWrenchTargets;
 import com.simibubi.create.AllKeys;
 import com.simibubi.create.content.equipment.wrench.WrenchItem;
@@ -46,6 +47,12 @@ public final class HoseWrenchRadialGuard {
         // RadialWrenchHandler only opens for the Create wrench in the main hand.
         if (!(player.getMainHandItem().getItem() instanceof WrenchItem)) {
             return false;
+        }
+
+        // A waiting relocation consumes every wrench gesture, including the
+        // rotate-menu key, so the native wheel must not steal the input.
+        if (HoseRepositionClientState.active()) {
+            return true;
         }
 
         if (!(minecraft.hitResult instanceof BlockHitResult hit)

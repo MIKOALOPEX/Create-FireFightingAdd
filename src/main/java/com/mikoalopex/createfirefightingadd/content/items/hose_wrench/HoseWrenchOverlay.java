@@ -19,9 +19,10 @@ import net.minecraft.network.chat.Component;
 public final class HoseWrenchOverlay implements LayeredDraw.Layer {
     public static final HoseWrenchOverlay INSTANCE = new HoseWrenchOverlay();
 
-    private static final int SLOT = 50;
+    /** Wider slot keeps the three mode labels, including "Reposition", readable. */
+    private static final int SLOT = 60;
     private static final int HEIGHT = 30;
-    /** Create's tool menu keeps a minimum length of 220 px; two slots fit in it. */
+    /** Create's tool menu keeps a minimum length of 220 px; three slots fit in it. */
     private static final int WIDTH = Math.max(HoseWrenchMode.values().length * SLOT + 30, 220);
 
     /** Create's own tool-menu text colour, a cool blue-white. */
@@ -53,12 +54,24 @@ public final class HoseWrenchOverlay implements LayeredDraw.Layer {
 
     @Override
     public void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
-        if (!HoseWrenchClientState.visible()) {
-            focusLift = 0.0f;
-            return;
-        }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.screen != null || minecraft.options.hideGui) {
+            return;
+        }
+        // A waiting relocation owns the HUD space: show only its red cancel
+        // line, never the mode toolbar or the ALT hint.
+        if (HoseRepositionClientState.active()) {
+            focusLift = 0.0f;
+            graphics.drawCenteredString(
+                minecraft.font,
+                HoseRepositionHint.cancelText(),
+                graphics.guiWidth() / 2,
+                graphics.guiHeight() - HEIGHT - 85,
+                HoseRepositionHint.RED);
+            return;
+        }
+        if (!HoseWrenchClientState.visible()) {
+            focusLift = 0.0f;
             return;
         }
         float open = HoseWrenchClientState.openness();
@@ -157,7 +170,12 @@ public final class HoseWrenchOverlay implements LayeredDraw.Layer {
     }
 
     private static AllIcons icon(int index) {
-        return index == 0 ? AllIcons.I_TOOL_ROTATE : AllIcons.I_TOOL_MIRROR;
+        return switch (index) {
+            case 0 -> AllIcons.I_TOOL_ROTATE;
+            case 1 -> AllIcons.I_TOOL_MIRROR;
+            // Create's schematic "Position/Deploy" tool icon (I_TOOL_DEPLOY).
+            default -> AllIcons.I_TOOL_DEPLOY;
+        };
     }
 
     private static float hue(int rgb) {

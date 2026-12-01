@@ -89,6 +89,21 @@ public final class HoseRoutes extends SavedData {
         }
     }
 
+    /**
+     * Re-inserts an endpoint snapshot when the saved route was lost while the
+     * source still held the only copy. Used by relocation so a copycat body
+     * payment cannot be refunded and then duplicated by a later teardown.
+     */
+    public void restore(Level level, HoseRoute snapshot) {
+        if (snapshot == null || routes.containsKey(snapshot.id))
+            return;
+        HoseRoute copy = HoseRoute.read(snapshot.write());
+        if (copy == null || copy.nodes.size() < 2)
+            return;
+        routes.put(copy.id, copy);
+        publish(level, copy);
+    }
+
     public void relocate(Level level, HoseRoute snapshot, HoseRoute.Node node) {
         if (snapshot == null)
             return;

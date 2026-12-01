@@ -44,6 +44,24 @@ public class FireHoseItemHandler {
     public static final int SUCCESS_LIME = 0x70FF33;
     public static final int NUH_UH_RED = 0xFF5555;
 
+    /** Ordinary hose placement keeps its original green anchor. */
+    public static int placementAnchorColor() {
+        return SUCCESS_LIME;
+    }
+
+    /**
+     * Preview colours for the waiting relocation. The selected source is red
+     * and a valid pending target is green; keeping the roles in one place
+     * prevents the two markers from being rendered with inverted colours.
+     */
+    public static int repositionSourceColor() {
+        return NUH_UH_RED;
+    }
+
+    public static int repositionTargetColor(boolean targetValid) {
+        return targetValid ? SUCCESS_LIME : NUH_UH_RED;
+    }
+
     public BlockPos linkPos;
     public Direction linkDirection;
     private int placementCooldown;
@@ -200,14 +218,7 @@ public class FireHoseItemHandler {
         }
 
         if (this.linkPos != null) {
-            Vec3 linkVec = new Vec3(
-                    this.linkDirection.getStepX(),
-                    this.linkDirection.getStepY(),
-                    this.linkDirection.getStepZ());
-            AABB linkAABB = new AABB(this.linkPos).inflate(-0.3).move(linkVec.scale(0.25));
-            Outliner.getInstance().showAABB(this.linkPos + "FireHose", linkAABB)
-                    .colored(SUCCESS_LIME)
-                    .lineWidth(1 / 16f);
+            renderAnchor(level, this.linkPos, this.linkDirection);
 
             HitResult clientHit = Minecraft.getInstance().hitResult;
             if (clientHit != null
@@ -227,28 +238,66 @@ public class FireHoseItemHandler {
                     color = NUH_UH_RED;
                 }
 
-                AABB hitAABB = targetIsEndpoint
-                        ? new AABB(pos).inflate(-0.3)
-                        : new AABB(pos).inflate(-0.3).move(
-                                new Vec3(dir.getStepX(), dir.getStepY(), dir.getStepZ()).scale(0.65));
-
-                Vec3 globalFirstPoint = SableStructureCompat.projectToWorld(level, linkAABB.getCenter());
-                Vec3 globalTarget = SableStructureCompat.projectToWorld(level, hitAABB.getCenter());
-
-                DustParticleOptions data = new DustParticleOptions(
-                        new net.createmod.catnip.theme.Color(color).asVectorF(), 1);
-                double totalFlyingTicks = 10;
-                int segments = (((int) totalFlyingTicks) / 3) + 1;
-
-                for (int i = 0; i < segments; i++) {
-                    Vec3 vec = globalFirstPoint.lerp(globalTarget, level.getRandom().nextFloat());
-                    level.addParticle(data, vec.x, vec.y, vec.z, 0, 0, 0);
-                }
-
-                Outliner.getInstance().showAABB(this.linkPos + " FireHose Selection", hitAABB)
-                        .colored(color)
-                        .lineWidth(1 / 16f);
+                renderLinkTarget(level, this.linkPos, this.linkDirection, hit, targetIsEndpoint, color);
             }
         }
+    }
+
+    /**
+     * The project's original hose-placement anchor preview. Ordinary placement
+     * keeps the green anchor; the waiting relocation uses the colour overload
+     * so its selected source is red.
+     */
+    public static void renderAnchor(Level level, BlockPos anchorPos, Direction anchorFacing) {
+        renderAnchor(level, anchorPos, anchorFacing, placementAnchorColor());
+    }
+
+    /** Colour-aware anchor preview; only the outline colour differs. */
+    public static void renderAnchor(Level level, BlockPos anchorPos, Direction anchorFacing, int color) {
+        Vec3 linkVec = new Vec3(
+                anchorFacing.getStepX(),
+                anchorFacing.getStepY(),
+                anchorFacing.getStepZ());
+        AABB linkAABB = new AABB(anchorPos).inflate(-0.3).move(linkVec.scale(0.25));
+        Outliner.getInstance().showAABB(anchorPos + "FireHose", linkAABB)
+                .colored(color)
+                .lineWidth(1 / 16f);
+    }
+
+    /**
+     * The target half of the original placement preview. Callers decide
+     * whether the hovered position is valid and pass the matching colour.
+     */
+    public static void renderLinkTarget(Level level, BlockPos anchorPos, Direction anchorFacing,
+            BlockHitResult hit, boolean targetIsEndpoint, int color) {
+        BlockPos pos = hit.getBlockPos();
+        Direction dir = hit.getDirection();
+        Vec3 linkVec = new Vec3(
+                anchorFacing.getStepX(),
+                anchorFacing.getStepY(),
+                anchorFacing.getStepZ());
+        AABB linkAABB = new AABB(anchorPos).inflate(-0.3).move(linkVec.scale(0.25));
+
+        AABB hitAABB = targetIsEndpoint
+                ? new AABB(pos).inflate(-0.3)
+                : new AABB(pos).inflate(-0.3).move(
+                        new Vec3(dir.getStepX(), dir.getStepY(), dir.getStepZ()).scale(0.65));
+
+        Vec3 globalFirstPoint = SableStructureCompat.projectToWorld(level, linkAABB.getCenter());
+        Vec3 globalTarget = SableStructureCompat.projectToWorld(level, hitAABB.getCenter());
+
+        DustParticleOptions data = new DustParticleOptions(
+                new net.createmod.catnip.theme.Color(color).asVectorF(), 1);
+        double totalFlyingTicks = 10;
+        int segments = (((int) totalFlyingTicks) / 3) + 1;
+
+        for (int i = 0; i < segments; i++) {
+            Vec3 vec = globalFirstPoint.lerp(globalTarget, level.getRandom().nextFloat());
+            level.addParticle(data, vec.x, vec.y, vec.z, 0, 0, 0);
+        }
+
+        Outliner.getInstance().showAABB(anchorPos + " FireHose Selection", hitAABB)
+                .colored(color)
+                .lineWidth(1 / 16f);
     }
 }

@@ -86,7 +86,9 @@ public final class HoseWrenchClientState {
         }
         synced = false;
         lastSyncedMode = -1;
-        ensureSynced();
+        // A waiting relocation hides the toolbar, so ensureSynced's visibility
+        // gate would swallow the mode change that must cancel the wait.
+        syncNow();
     }
 
     public static void acceptServerMode(int modeId) {
@@ -100,9 +102,12 @@ public final class HoseWrenchClientState {
         }
         synced = true;
         lastSyncedMode = mode.ordinal();
+        if (mode != HoseWrenchMode.REPOSITION)
+            HoseRepositionClientState.reset();
     }
 
     public static void reset() {
+        HoseRepositionClientState.reset();
         mode = HoseWrenchMode.ROTATE;
         visible = false;
         hit = null;

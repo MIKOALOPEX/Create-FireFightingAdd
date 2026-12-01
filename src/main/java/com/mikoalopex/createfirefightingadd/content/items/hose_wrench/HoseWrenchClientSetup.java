@@ -18,6 +18,7 @@ public final class HoseWrenchClientSetup {
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
         HoseWrenchNetwork.setClientModeSink(HoseWrenchClientState::acceptServerMode);
+        HoseWrenchNetwork.setClientRepositionSink(HoseRepositionClientState::acceptServerState);
     }
 
     @SubscribeEvent

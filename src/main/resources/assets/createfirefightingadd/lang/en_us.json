@@ -325,5 +325,7 @@
   "createfirefightingadd.fire_hose.copycat_hint": "Use a block on a connected endpoint to disguise the hose. Use the same block to cycle its state; use a wrench to recover the material.",
   "createfirefightingadd.hose_wrench.mode.rotate": "Rotate",
   "createfirefightingadd.hose_wrench.mode.size": "Thickness",
+  "createfirefightingadd.hose_wrench.mode.reposition": "Reposition",
+  "createfirefightingadd.hose_wrench.reposition.cancel": "Hold Shift + %s to cancel",
   "createfirefightingadd.hose_wrench.hint": "Hold ALT and scroll to switch"
 }

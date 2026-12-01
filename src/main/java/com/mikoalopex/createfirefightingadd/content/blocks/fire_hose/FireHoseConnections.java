@@ -12,6 +12,7 @@ import com.mikoalopex.createfirefightingadd.integration.sable.SableStructureComp
 import com.simibubi.create.content.fluids.FluidPropagator;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -191,6 +192,25 @@ public final class FireHoseConnections {
 			<= maxLength * maxLength;
 	}
 
+	/**
+	 * Range check for a candidate position that has no endpoint block entity
+	 * yet. The candidate is projected into world space so Sable sub-level
+	 * coordinates stay comparable with a real partner endpoint.
+	 */
+	public static boolean isWithinRangeFrom(Level level, BlockPos candidatePos, FireHoseBlockEntity partner) {
+		if (level == null || candidatePos == null || partner == null || partner.getLevel() == null)
+			return false;
+		Level candidateWorld = SableStructureCompat.worldLevel(level, candidatePos);
+		Level partnerWorld = SableStructureCompat.worldLevel(partner);
+		if (candidateWorld == null || partnerWorld == null
+			|| !candidateWorld.dimension().equals(partnerWorld.dimension()))
+			return false;
+
+		Vec3 candidateCenter = SableStructureCompat.projectToWorld(level, candidatePos.getCenter());
+		double maxLength = Config.hoseMaxLength + 1;
+		return candidateCenter.distanceToSqr(worldCenter(partner)) <= maxLength * maxLength;
+	}
+
 	public static boolean isWithinRange(FireHoseBlockEntity first, FireHoseBlockEntity second) {
 		if (first == null || second == null || first.getLevel() == null || second.getLevel() == null)
 			return false;
@@ -272,7 +292,17 @@ public final class FireHoseConnections {
 			&& isWithinRange(origin, candidate);
 	}
 
-	private static void markConnectionChanged(FireHoseBlockEntity hose) {
+	/** Refresh pipe networks at both the old and the new port position. */
+	public static void notifyEndpointMoved(FireHoseBlockEntity endpoint, BlockPos oldPos, Direction oldFacing) {
+		if (endpoint == null || endpoint.getLevel() == null || endpoint.getLevel().isClientSide)
+			return;
+		Level level = endpoint.getLevel();
+		BlockPos oldBack = oldPos.relative(oldFacing.getOpposite());
+		FluidPropagator.propagateChangedPipe(level, oldBack, level.getBlockState(oldBack));
+		markConnectionChanged(endpoint);
+	}
+
+	static void markConnectionChanged(FireHoseBlockEntity hose) {
 		hose.onFireHoseConnectionChanged();
 		Level level = hose.getLevel();
 		if (level == null)

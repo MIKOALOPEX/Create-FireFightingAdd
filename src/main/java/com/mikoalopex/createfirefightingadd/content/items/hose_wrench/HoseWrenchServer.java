@@ -12,6 +12,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -34,7 +35,9 @@ public final class HoseWrenchServer {
             sync(player);
             return;
         }
-        HoseWrenchState.set(player, HoseWrenchMode.byId(modeId));
+        HoseWrenchMode mode = HoseWrenchMode.byId(modeId);
+        HoseWrenchState.set(player, mode);
+        HoseRepositionServer.onModeChanged(player, mode);
         sync(player);
     }
 
@@ -43,7 +46,16 @@ public final class HoseWrenchServer {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        if (event.isCanceled() || player.isSpectator() || player.isShiftKeyDown() || !player.mayBuild()) {
+        if (event.isCanceled()) {
+            return;
+        }
+        // Reposition owns the click both while selecting and while waiting.
+        // Its handler consumes the event so the native wrench and ordinary
+        // block use never run in the same interaction.
+        if (HoseRepositionServer.handleBlockUse(event, player)) {
+            return;
+        }
+        if (player.isSpectator() || player.isShiftKeyDown() || !player.mayBuild()) {
             return;
         }
         if (!(event.getItemStack().getItem() instanceof WrenchItem)) {
@@ -73,8 +85,23 @@ public final class HoseWrenchServer {
     }
 
     @SubscribeEvent
+    public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
+        if (event.getEntity() instanceof ServerPlayer player && !event.isCanceled()) {
+            HoseRepositionServer.handleAirUse(event, player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent.Pre event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            HoseRepositionServer.onPlayerTick(player);
+        }
+    }
+
+    @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            HoseRepositionServer.onLogin(player);
             sync(player);
         }
     }
@@ -82,6 +109,7 @@ public final class HoseWrenchServer {
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            HoseRepositionServer.onRespawn(player);
             sync(player);
         }
     }
@@ -90,6 +118,23 @@ public final class HoseWrenchServer {
     public static void onClone(PlayerEvent.Clone event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             HoseWrenchState.set(player, HoseWrenchState.get(event.getOriginal()));
+            HoseRepositionServer.onClone(player, event.getOriginal());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            // A pending source belongs to the old dimension; keep the server
+            // and client from showing a target preview in the new one.
+            HoseRepositionServer.onRespawn(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            HoseRepositionServer.onLogout(player);
         }
     }
 

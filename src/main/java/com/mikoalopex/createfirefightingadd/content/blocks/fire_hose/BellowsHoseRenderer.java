@@ -87,7 +87,7 @@ public final class BellowsHoseRenderer {
 			return List.of();
 		double end = key.phase + length;
 		float width = key.width + 2;
-		float low = (10 - width) / 32f;
+		float low = (14 - width) / 32f;
 		float high = low + width / 16f;
 		int first = (int) Math.floor((key.phase - OFFSET) / PERIOD);
 		for (int index = first; ; index++) {

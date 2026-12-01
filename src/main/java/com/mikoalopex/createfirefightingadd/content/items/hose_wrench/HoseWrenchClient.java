@@ -65,14 +65,26 @@ public final class HoseWrenchClient {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onMouseScroll(InputEvent.MouseScrollingEvent event) {
-        if (!HoseWrenchClientState.visible() || !Screen.hasAltDown()) {
+        boolean repositioning = HoseRepositionClientState.active();
+        if ((!HoseWrenchClientState.visible() && !repositioning) || !Screen.hasAltDown()) {
             return;
         }
         double delta = event.getScrollDeltaY();
         if (delta == 0.0d) {
             return;
         }
-        HoseWrenchClientState.cycle(delta > 0.0d ? 1 : -1);
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            // Adopt a mode selected by the other mod before stepping it.
+            HoseWrenchClientState.refreshMode(player);
+        }
+        // Create ToolSelectionScreen cycles backward for positive wheel input.
+        HoseWrenchClientState.cycle(delta > 0.0d ? -1 : 1);
+        // Leaving REPOSITION by wheel cancels the wait without touching the
+        // world; the next client tick observes the new mode and sends cancel.
+        if (repositioning && HoseWrenchClientState.mode() != HoseWrenchMode.REPOSITION) {
+            HoseRepositionClient.cancelAndNotify();
+        }
         event.setCanceled(true);
     }
 

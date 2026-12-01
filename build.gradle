@@ -137,6 +137,8 @@ def regressionChecks = [
     checkCopycatHoseRoute: 'com.mikoalopex.createfirefightingadd.content.blocks.fire_hose.CopycatHoseRouteTest',
     checkCopycatHoseUv: 'com.mikoalopex.createfirefightingadd.content.blocks.fire_hose.CopycatHoseUvTest',
     checkFireHoseSizes: 'com.mikoalopex.createfirefightingadd.content.blocks.fire_hose.FireHoseSizesTest',
+    checkHoseReposition: 'com.mikoalopex.createfirefightingadd.content.blocks.fire_hose.HoseRepositionRegressionTest',
+    checkHoseRelocationOwnership: 'com.mikoalopex.createfirefightingadd.content.items.hose_wrench.HoseRelocationOwnershipTest',
     checkHoseRelayCompatibility: 'com.mikoalopex.createfirefightingadd.compatibility.HoseRelayCompatibilityTest',
     checkHoseTexture: 'com.mikoalopex.createfirefightingadd.content.blocks.fire_hose.HoseTextureTest',
     checkCompatibility: 'com.mikoalopex.createfirefightingadd.compatibility.CompatibilityRulesTest',

@@ -70,15 +70,17 @@ import org.joml.Vector3d;
 public class FireHoseBlockEntity extends SmartBlockEntity implements FireHoseConnectionAccess {
 
     private static final double TIME_TO_SNAP = 3.0;
-    private static final String TAG_CONTROLLER = "Controller";
-    private static final String TAG_APPEARANCE = "Appearance";
+    // Package-visible so relocation can update the same tags without a second
+    // serialization schema.
+    static final String TAG_CONTROLLER = "Controller";
+    static final String TAG_APPEARANCE = "Appearance";
     private static final String TAG_BLACK_HOSE = "BlackHose";
     private static final String TAG_TRANSPARENT_HOSE = "TransparentHose";
-    private static final String TAG_ENDPOINT_ID = "EndpointId";
-    private static final String TAG_PARTNER_POS = "PartnerPos";
-    private static final String TAG_PARTNER_SUB_LEVEL = "PartnerSubLevel";
-    private static final String TAG_PARTNER_ENDPOINT_ID = "PartnerEndpointId";
-    private static final String TAG_PARTNER_MOVING = "PartnerMoving";
+    static final String TAG_ENDPOINT_ID = "EndpointId";
+    static final String TAG_PARTNER_POS = "PartnerPos";
+    static final String TAG_PARTNER_SUB_LEVEL = "PartnerSubLevel";
+    static final String TAG_PARTNER_ENDPOINT_ID = "PartnerEndpointId";
+    static final String TAG_PARTNER_MOVING = "PartnerMoving";
     private static final String TAG_MANAGED_BY_CONNECTOR_POS = "ManagedByConnectorPos";
     private static final String TAG_MANAGED_BY_CONNECTOR_SUB_LEVEL = "ManagedByConnectorSubLevel";
     private static final String TAG_MANAGED_BY_CONNECTOR_ID = "ManagedByConnectorId";

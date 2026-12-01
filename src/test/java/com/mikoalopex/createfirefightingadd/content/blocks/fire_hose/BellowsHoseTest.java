@@ -14,7 +14,11 @@ public final class BellowsHoseTest {
 		net.minecraft.SharedConstants.tryDetectVersion();
 		net.neoforged.fml.loading.LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
 		net.minecraft.server.Bootstrap.bootStrap();
-		for (int width : new int[] { 4, 6, 8 }) {
+        check(com.mikoalopex.createfirefightingadd.api.fire_hose.FireHoseAppearances.fromDyeItem(
+            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DRIED_KELP))
+            .orElseThrow().equals(com.mikoalopex.createfirefightingadd.api.fire_hose.FireHoseAppearances.BELLOWS),
+            "Dried kelp selects the bellows appearance");
+		for (int width : new int[] { 4, 6, 8, 12 }) {
 			var whole = BellowsHoseRenderer.mesh(key(0, 1, 0, width));
 			check(whole.size() == 24, "Four six-face ribs per block");
 			check(whole.stream().filter(BellowsHoseRenderer.Quad::cap).count() == 8, "Two caps per rib");
@@ -26,7 +30,7 @@ public final class BellowsHoseTest {
 				}
 				float[] uv = quad.uv();
 				close(uv[4] - uv[0], (width + 2) / 16.0);
-				close(uv[0], (8 - width) / 32.0);
+				close(uv[0], (12 - width) / 32.0);
 				if (!quad.cap()) {
 					close(uv[3] - uv[1], BellowsHoseRenderer.RIB_LENGTH);
 					Vec3 center = quad.points()[0].add(quad.points()[2]).scale(.5);
@@ -49,7 +53,7 @@ public final class BellowsHoseTest {
 			check(shifted.size() == whole.size(), "Whole-block offsets retain repeat phase");
 		}
 		check(BellowsHoseRenderer.mesh(key(0, 0, 0, 8)).isEmpty(), "Zero-length links emit no geometry");
-		System.out.println("Bellows: three widths, face counts, outward normals, cropped UVs and split continuity passed");
+		System.out.println("Bellows: four widths including 14px outer coverage, face counts, outward normals, cropped UVs and split continuity passed");
 	}
 
 	private static BellowsHoseRenderer.Key key(double start, double end, double phase, int width) {

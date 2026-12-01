@@ -1,9 +1,11 @@
 package com.mikoalopex.createfirefightingadd.content.items.hose_wrench;
 
+import java.util.function.BiConsumer;
 import java.util.function.IntConsumer;
 
 import com.mikoalopex.createfirefightingadd.CreateFireFightingAdd;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -23,12 +25,19 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class HoseWrenchNetwork {
     private static volatile IntConsumer clientModeSink = mode -> {
     };
+    private static volatile BiConsumer<Boolean, BlockPos> clientRepositionSink = (active, pos) -> {
+    };
 
     private HoseWrenchNetwork() {
     }
 
     public static void setClientModeSink(IntConsumer sink) {
         clientModeSink = sink == null ? mode -> {
+        } : sink;
+    }
+
+    public static void setClientRepositionSink(BiConsumer<Boolean, BlockPos> sink) {
+        clientRepositionSink = sink == null ? (active, pos) -> {
         } : sink;
     }
 
@@ -49,5 +58,20 @@ public final class HoseWrenchNetwork {
             HoseWrenchModeS2CPacket.TYPE,
             HoseWrenchModeS2CPacket.STREAM_CODEC,
             (packet, context) -> context.enqueueWork(() -> clientModeSink.accept(packet.mode())));
+
+        registrar.playToServer(
+            HoseRepositionCancelC2SPacket.TYPE,
+            HoseRepositionCancelC2SPacket.STREAM_CODEC,
+            (packet, context) -> context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player) {
+                    HoseRepositionServer.onClientCancel(player);
+                }
+            }));
+
+        registrar.playToClient(
+            HoseRepositionStateS2CPacket.TYPE,
+            HoseRepositionStateS2CPacket.STREAM_CODEC,
+            (packet, context) -> context.enqueueWork(() ->
+                clientRepositionSink.accept(packet.active(), packet.sourcePos())));
     }
 }
