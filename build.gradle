@@ -247,3 +247,8 @@ idea {
         downloadJavadoc = true
     }
 }
+
+// Optional developer run configuration, excluded from version control.
+if (file("local.gradle").exists()) {
+    apply from: "local.gradle"
+}

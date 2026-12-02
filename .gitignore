@@ -56,3 +56,17 @@ __pycache__/
 *.pyc
 
 /docs/compatibility.md
+
+# Developer-specific configuration and local work records
+/local.gradle
+/.agents/
+/.local-archive/
+/AGENTS.md
+/docs/MULTIPURPOSE_BACKTANK_2026-11-21.md
+
+# Superseded local release exports and asset generation scripts
+/release/*-beta.jar
+/release/RELEASE_NOTES_EN.md
+/release/版本说明.md
+/tools/generate_hose_drogue_models.py
+/tools/generate_hose_resources.py
